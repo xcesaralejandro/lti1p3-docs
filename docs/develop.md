@@ -293,7 +293,15 @@ To learn more methods you can review the public methods in the `Content` class. 
 
 ## Middlewares
 
-| Name  | Description  |
-|---|---|
-| lti1p3_session  | Check if the user is logged in as the LTI administrator  |
-| inject_lti_instance  | Adds an `LtiInstance` instance to the request when a key `lti1p3-instance-id` <br/> exists in the headers or parameters of the request.  |
+### `LtiAdminSession`
+Restricts access to administration routes by verifying that `lti1p3_admin_session` exists in the active session. If the user is not authenticated as the package administrator, the request is aborted with a `401` status.
+
+---
+
+### `LtiInstanceResolver`
+Looks for `lti1p3_instance_id` across request parameters, headers, or route parameters and merges the matching `LtiInstance` model into the request as `lti1p3_instance`. It never blocks the request or authenticates the user, making it useful for public or optional-context endpoints.
+
+---
+
+### `LtiInstanceValidator`
+Enforces a valid LTI launch context on protected routes. It extracts `lti1p3_instance_id` from request parameters, headers, or route parameters, verifies that the instance exists and has not expired (aborting with `401` otherwise), attaches `lti1p3_instance` to the request, and logs in the associated user via `Auth::login()`.

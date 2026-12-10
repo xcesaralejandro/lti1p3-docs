@@ -1,5 +1,74 @@
 # Changelog
 
+### Version 8.0.2
+
+**1.- General** 
+
+- Update package dependencies in `composer.json` to add support for Laravel `^13.0`, `firebase/php-jwt` `^7.3`, `guzzlehttp/guzzle` `^8.0.1`, and `ramsey/uuid` `^4.10`.
+
+### Version 8.0.1
+
+**1.- Standardize `INSTANCE_LIFETIME` configuration key naming** 
+
+Renamed the configuration key and environment variable from `INSTANCE_LIFE_TIME` (`LTI1P3_INSTANCE_LIFE_TIME`) to `INSTANCE_LIFETIME` (`LTI1P3_INSTANCE_LIFETIME`) in `config/lti1p3.php`, updating its reference and validation message in `LtiInstance::isExpired()` accordingly.
+
+### Version 8.0.0
+
+**1.- Standardize instance identifier key to snake_case (`lti1p3_instance_id`)** 
+
+In previous versions, the instance identifier used hyphenated naming (`lti1p3-instance-id`) across redirects, form inputs, and headers. Because PHP/Laravel replaces hyphens with underscores in request parameters and route bindings, the identifier has been standardized to `lti1p3_instance_id` across the entire package:
+
+- Updated target link redirection parameters in `Lti1p3Controller` to pass `lti1p3_instance_id`.
+- Updated the `@addinstance` Blade directive in `Lti1p3ServiceProvider` to render the hidden input with `name="lti1p3_instance_id"`.
+- Updated `LtiInstanceResolver` and `LtiInstanceValidator` middlewares to look up `lti1p3_instance_id` consistently across request inputs, HTTP headers, and route parameters.
+
+**2.- Improve instance lookup and route parameter support in middlewares** 
+
+- Both `LtiInstanceResolver` and `LtiInstanceValidator` now support resolving the instance identifier directly from route parameters (`$request->route('lti1p3_instance_id')`), in addition to request payloads and headers.
+- Replaced `findOrFail()` inside `try/catch` blocks with `LtiInstance::find($instance_id)` for cleaner instance resolution.
+- Added descriptive 401 unauthorized messages in `LtiInstanceValidator` (`"Unauthorized: Missing Instance ID."` and `"Unauthorized: Invalid or expired instance."`).
+
+### Version 7.0.3
+
+**1.- General** 
+
+- Rename the ````LtiAuthApi```` middleware and its registered alias to ````LtiInstanceValidator````.
+
+### Version 7.0.2
+
+**1.- General** 
+
+- Update the middleware in the ````example```` route group from ````inject_lti_instance```` to ````LtiInstanceResolver````.
+
+
+### Version 7.0.1
+
+**1.- General** 
+
+- Fix foreign key reference in the ````context()```` relationship on the ````LtiResourceLink```` model (````context_id```` to ````lti1p3_context_id````).
+
+
+### Version 7.0.0
+
+**1.- General & Requirements**
+
+- Added support for Laravel 11 (`laravel/framework >= 11.0`) in `composer.json`.
+- Updated the JWKS endpoint documentation and usage references to `https://YOUR_APP_LARAVEL_DOMAIN/api/lti1p3/jwks`.
+
+**2.- Middleware refactoring and new instance resolver**
+
+The middleware layer has been restructured to separate API authentication from general instance resolution, alongside standardized naming conventions:
+
+- **`inject_lti_instance` (`InjectInstance`) is renamed to `LtiAuthApi`:** This middleware continues to validate the `lti1p3-instance-id` (via headers or request parameters), authenticate the LTI user, and abort with a `401` status if the instance is missing, invalid, or expired.
+- **New `LtiInstanceResolver` middleware:** A new optional middleware has been introduced. Unlike `LtiAuthApi`, it attempts to resolve the `LtiInstance` from headers or request parameters and injects it into the request (`lti1p3_instance`) if found, without throwing an exception or aborting with a `401` if the instance is absent or invalid.
+- **`lti1p3_session` (`Lti1p3Session`) is renamed to `LtiAdminSession`:** Both the middleware alias and the underlying session key (`lti1p3_admin_session`) were updated for clarity.
+
+**3.- Nonces table and UUID primary key**
+
+- Replaced the auto-incrementing `id` and `value` columns in the `lti1p3_nonces` table with a single UUID primary key (`id`).
+- Updated `LtiNonce` model, `Launch`, `Message`, and `DeepLinkingResponse` classes to generate and validate nonces directly using the UUID primary key (`$nonce->id`).
+
+
 ### Version 6.0.2
 
 **1.- General** 

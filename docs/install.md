@@ -4,13 +4,15 @@
 
 **Php** <br /> >= 8.0
 
-**Laravel** <br />>= 8.0
+**Laravel** <br />>= 13.0
 
 
 **Set up a domain name**<br /> You need configure a local domain to develop, since when using JWT, `localhost`, `127.0.0.1` or your current IP may not work correctly for signing. You can register a local domain name at: Linux: `/etc/hosts` and Windows: `C:\Windows\System32\drivers\etc\hosts`
 
 **HTTPS Cert**<br />
 You will need an https certificate to work with LTI, you can use a self-signed one. If you are using docker you can take a look at [traefik](https://doc.traefik.io/traefik/), otherwise you can look at [certbot](https://certbot.eff.org/) which will help you obtain a certificate more easily. If not, go for [Let's encrypt](https://letsencrypt.org/es/getting-started/)
+
+**Important:** Some LMS platforms, such as Canvas, do not support self-signed certificates.
 
 ## Installing LTI1P3
 
