@@ -63,6 +63,14 @@
     <li class="toctree-l2"><a class="reference internal" href="#get-data-from-initial-message">Get data from initial message</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#middlewares">Middlewares</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#ltiadminsession">LtiAdminSession</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#ltiinstanceresolver">LtiInstanceResolver</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#ltiinstancevalidator">LtiInstanceValidator</a>
+    </li>
+        </ul>
     </li>
     </ul>
                 </li>
@@ -286,24 +294,14 @@ public function onResourceLinkRequest(string $instance_id) : mixed {
 Finally we redirect to another point in our application.</p>
 <p>To learn more methods you can review the public methods in the <code>Content</code> class. Many times you will only need custom variables, since the rest of the values are taken care of by the package in the respective published models.</p>
 <h2 id="middlewares">Middlewares</h2>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>lti1p3_session</td>
-<td>Check if the user is logged in as the LTI administrator</td>
-</tr>
-<tr>
-<td>inject_lti_instance</td>
-<td>Adds an <code>LtiInstance</code> instance to the request when a key <code>lti1p3-instance-id</code> <br/> exists in the headers or parameters of the request.</td>
-</tr>
-</tbody>
-</table>
+<h3 id="ltiadminsession"><code>LtiAdminSession</code></h3>
+<p>Restricts access to administration routes by verifying that <code>lti1p3_admin_session</code> exists in the active session. If the user is not authenticated as the package administrator, the request is aborted with a <code>401</code> status.</p>
+<hr />
+<h3 id="ltiinstanceresolver"><code>LtiInstanceResolver</code></h3>
+<p>Looks for <code>lti1p3_instance_id</code> across request parameters, headers, or route parameters and merges the matching <code>LtiInstance</code> model into the request as <code>lti1p3_instance</code>. It never blocks the request or authenticates the user, making it useful for public or optional-context endpoints.</p>
+<hr />
+<h3 id="ltiinstancevalidator"><code>LtiInstanceValidator</code></h3>
+<p>Enforces a valid LTI launch context on protected routes. It extracts <code>lti1p3_instance_id</code> from request parameters, headers, or route parameters, verifies that the instance exists and has not expired (aborting with <code>401</code> otherwise), attaches <code>lti1p3_instance</code> to the request, and logs in the associated user via <code>Auth::login()</code>.</p>
               
             </div>
           </div><footer>

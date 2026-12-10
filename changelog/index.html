@@ -62,6 +62,20 @@
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">Changelog</a>
     <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#version-802">Version 8.0.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#version-801">Version 8.0.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#version-800">Version 8.0.0</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#version-703">Version 7.0.3</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#version-702">Version 7.0.2</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#version-701">Version 7.0.1</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#version-700">Version 7.0.0</a>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#version-602">Version 6.0.2</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#version-601">Version 6.0.1</a>
@@ -119,6 +133,61 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="changelog">Changelog</h1>
+<h3 id="version-802">Version 8.0.2</h3>
+<p><strong>1.- General</strong> </p>
+<ul>
+<li>Update package dependencies in <code>composer.json</code> to add support for Laravel <code>^13.0</code>, <code>firebase/php-jwt</code> <code>^7.3</code>, <code>guzzlehttp/guzzle</code> <code>^8.0.1</code>, and <code>ramsey/uuid</code> <code>^4.10</code>.</li>
+</ul>
+<h3 id="version-801">Version 8.0.1</h3>
+<p><strong>1.- Standardize <code>INSTANCE_LIFETIME</code> configuration key naming</strong> </p>
+<p>Renamed the configuration key and environment variable from <code>INSTANCE_LIFE_TIME</code> (<code>LTI1P3_INSTANCE_LIFE_TIME</code>) to <code>INSTANCE_LIFETIME</code> (<code>LTI1P3_INSTANCE_LIFETIME</code>) in <code>config/lti1p3.php</code>, updating its reference and validation message in <code>LtiInstance::isExpired()</code> accordingly.</p>
+<h3 id="version-800">Version 8.0.0</h3>
+<p><strong>1.- Standardize instance identifier key to snake_case (<code>lti1p3_instance_id</code>)</strong> </p>
+<p>In previous versions, the instance identifier used hyphenated naming (<code>lti1p3-instance-id</code>) across redirects, form inputs, and headers. Because PHP/Laravel replaces hyphens with underscores in request parameters and route bindings, the identifier has been standardized to <code>lti1p3_instance_id</code> across the entire package:</p>
+<ul>
+<li>Updated target link redirection parameters in <code>Lti1p3Controller</code> to pass <code>lti1p3_instance_id</code>.</li>
+<li>Updated the <code>@addinstance</code> Blade directive in <code>Lti1p3ServiceProvider</code> to render the hidden input with <code>name="lti1p3_instance_id"</code>.</li>
+<li>Updated <code>LtiInstanceResolver</code> and <code>LtiInstanceValidator</code> middlewares to look up <code>lti1p3_instance_id</code> consistently across request inputs, HTTP headers, and route parameters.</li>
+</ul>
+<p><strong>2.- Improve instance lookup and route parameter support in middlewares</strong> </p>
+<ul>
+<li>Both <code>LtiInstanceResolver</code> and <code>LtiInstanceValidator</code> now support resolving the instance identifier directly from route parameters (<code>$request-&gt;route('lti1p3_instance_id')</code>), in addition to request payloads and headers.</li>
+<li>Replaced <code>findOrFail()</code> inside <code>try/catch</code> blocks with <code>LtiInstance::find($instance_id)</code> for cleaner instance resolution.</li>
+<li>Added descriptive 401 unauthorized messages in <code>LtiInstanceValidator</code> (<code>"Unauthorized: Missing Instance ID."</code> and <code>"Unauthorized: Invalid or expired instance."</code>).</li>
+</ul>
+<h3 id="version-703">Version 7.0.3</h3>
+<p><strong>1.- General</strong> </p>
+<ul>
+<li>Rename the <code>LtiAuthApi</code> middleware and its registered alias to <code>LtiInstanceValidator</code>.</li>
+</ul>
+<h3 id="version-702">Version 7.0.2</h3>
+<p><strong>1.- General</strong> </p>
+<ul>
+<li>Update the middleware in the <code>example</code> route group from <code>inject_lti_instance</code> to <code>LtiInstanceResolver</code>.</li>
+</ul>
+<h3 id="version-701">Version 7.0.1</h3>
+<p><strong>1.- General</strong> </p>
+<ul>
+<li>Fix foreign key reference in the <code>context()</code> relationship on the <code>LtiResourceLink</code> model (<code>context_id</code> to <code>lti1p3_context_id</code>).</li>
+</ul>
+<h3 id="version-700">Version 7.0.0</h3>
+<p><strong>1.- General &amp; Requirements</strong></p>
+<ul>
+<li>Added support for Laravel 11 (<code>laravel/framework &gt;= 11.0</code>) in <code>composer.json</code>.</li>
+<li>Updated the JWKS endpoint documentation and usage references to <code>https://YOUR_APP_LARAVEL_DOMAIN/api/lti1p3/jwks</code>.</li>
+</ul>
+<p><strong>2.- Middleware refactoring and new instance resolver</strong></p>
+<p>The middleware layer has been restructured to separate API authentication from general instance resolution, alongside standardized naming conventions:</p>
+<ul>
+<li><strong><code>inject_lti_instance</code> (<code>InjectInstance</code>) is renamed to <code>LtiAuthApi</code>:</strong> This middleware continues to validate the <code>lti1p3-instance-id</code> (via headers or request parameters), authenticate the LTI user, and abort with a <code>401</code> status if the instance is missing, invalid, or expired.</li>
+<li><strong>New <code>LtiInstanceResolver</code> middleware:</strong> A new optional middleware has been introduced. Unlike <code>LtiAuthApi</code>, it attempts to resolve the <code>LtiInstance</code> from headers or request parameters and injects it into the request (<code>lti1p3_instance</code>) if found, without throwing an exception or aborting with a <code>401</code> if the instance is absent or invalid.</li>
+<li><strong><code>lti1p3_session</code> (<code>Lti1p3Session</code>) is renamed to <code>LtiAdminSession</code>:</strong> Both the middleware alias and the underlying session key (<code>lti1p3_admin_session</code>) were updated for clarity.</li>
+</ul>
+<p><strong>3.- Nonces table and UUID primary key</strong></p>
+<ul>
+<li>Replaced the auto-incrementing <code>id</code> and <code>value</code> columns in the <code>lti1p3_nonces</code> table with a single UUID primary key (<code>id</code>).</li>
+<li>Updated <code>LtiNonce</code> model, <code>Launch</code>, <code>Message</code>, and <code>DeepLinkingResponse</code> classes to generate and validate nonces directly using the UUID primary key (<code>$nonce-&gt;id</code>).</li>
+</ul>
 <h3 id="version-602">Version 6.0.2</h3>
 <p><strong>1.- General</strong> </p>
 <ul>
